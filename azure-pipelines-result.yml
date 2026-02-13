@@ -1,0 +1,52 @@
+trigger:
+  paths:
+    include:
+    - result/*
+resources:
+  repositories:
+  - repository: self
+variables:
+- name: dockerRegistryServiceConnection
+  value: 'bc47582c-bee7-47c2-a9b5-7686e500cb72'
+- name: imageRepository
+  value: 'chuamolproject'
+- name: containerRegistry
+  value: 'chuamol.azurecr.io'
+- name: dockerfilePath
+  value: '$(Build.SourcesDirectory)/example-voting-app-main/result/Dockerfile'
+- name: tag
+  value: '$(Build.BuildId)'
+pool:
+  name: 'chu-pool'
+stages:
+- stage: Build
+  displayName: Build
+  jobs:
+  - job: Build
+    displayName: Build
+    steps:
+    - task: Docker@2
+      displayName: Build the Image
+      inputs:
+        containerRegistry: '$(dockerRegistryServiceConnection)'
+        repository: '$(imageRepository)'
+        command: build
+        Dockerfile: '$(dockerfilePath)'
+        tags: |
+          $(tag)
+- stage: Push
+  displayName: Push
+  dependsOn:
+  - Build
+  jobs:
+  - job: Push
+    displayName: Push
+    steps:
+    - task: Docker@2
+      displayName: Push the Image
+      inputs:
+        containerRegistry: '$(dockerRegistryServiceConnection)'
+        repository: '$(imageRepository)'
+        command: push
+        tags: |
+          $(tag)
