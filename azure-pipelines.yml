@@ -3,12 +3,12 @@
 # https://docs.microsoft.com/azure/devops/pipelines/languages/docker
 
 trigger:
- paths:
+  paths:
     include:
       - result/*
 
 resources:
-- repo: self
+  - repo: self
 
 variables:
   # Container registry service connection established during pipeline creation
@@ -18,8 +18,8 @@ variables:
   dockerfilePath: '$(Build.SourcesDirectory)/example-voting-app-main/result/Dockerfile'
   tag: '$(Build.BuildId)'
 
- pool:
-  name: 'chu-amol'
+pool:
+  name: 'chu-pool'
 
 stages:
 - stage: Build
@@ -33,11 +33,14 @@ stages:
       inputs:
         containerRegistry: '$(dockerRegistryServiceConnection)'
         repository: '$(imageRepository)'
-        command: 'build'
-        Dockerfile: 'result/Dockerfile'
-        tags: '$(tag)'
+        command: build
+        Dockerfile: '$(dockerfilePath)'
+        tags: |
+          $(tag)
+
 - stage: Push
   displayName: Push
+  dependsOn: Build
   jobs:
   - job: Push
     displayName: Push
@@ -47,5 +50,6 @@ stages:
       inputs:
         containerRegistry: '$(dockerRegistryServiceConnection)'
         repository: '$(imageRepository)'
-        command: 'push'
-        tags: '$(tag)'
+        command: push
+        tags: |
+          $(tag)
